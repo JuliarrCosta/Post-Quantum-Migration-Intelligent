@@ -6,17 +6,13 @@ Cryptography, post-quantum cryptography, and even quantum computing are areas I 
 
 There are already several open-source tools available for building cryptographic inventories. But to what extent can we trust their results?
 
-I benchmarked some of them, and their precision was lower than I expected. The tool with the highest recall reached only 80%, but combining the tools would have given us 100% in an extremely small scenario I simulated on Ubuntu.
-
-To illustrate the problem, imagine an organization with 100 cryptographic assets and a tool that identifies exactly 100 assets. Does that mean all of the organization's cryptographic assets have been correctly identified?
+I benchmarked some of them, and their precision was lower than I expected. The tool with the highest recall reached only 80%, but combining the tools would have given us 100% in an extremely small scenario I simulated on Ubuntu. To illustrate the problem, imagine an organization with 100 cryptographic assets and a tool that identifies exactly 100 assets. Does that mean all of the organization's cryptographic assets have been correctly identified?
 
 Mathematically, no.
 
 False positives and false negatives can directly compromise migration planning, resource allocation, and risk assessment.
 
-With this in mind, I am sharing an illustrated analysis using set theory, simulated cryptographic inventories, and statistics to help us begin to understand this problem quantitatively.
-
-The history of cryptographic transitions offers important lessons about the costs associated with a lack of planning, inadequate risk assessment, and the need for subsequent interventions.
+With this in mind, I am sharing an illustrated analysis using set theory, simulated cryptographic inventories, and statistics to help us begin to understand this problem quantitatively. The history of cryptographic transitions offers important lessons about the costs associated with a lack of planning, inadequate risk assessment, and the need for subsequent interventions.
 
 Before discussing which algorithms we should replace, we need to answer a fundamental question:
 

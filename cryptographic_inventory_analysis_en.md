@@ -1,16 +1,16 @@
+# What are we not seeing?
+
 # Cryptographic inventory
 
 Before starting the migration, we need to understand the problem. The first step is to build a cryptographic inventory.
-
-Several free tools are currently available. However, each has its own characteristics. Some focus on network environments, others on applications, and others on certificates.
-
-That said, there is no point in running all these tools without first understanding what each one does and which environment it should be used in. Otherwise, the quality of the migration and your company's security could be compromised.
+Several free tools are currently available. However, each has its own characteristics. Some focus on network environments, others on applications, and others on certificates. That said, there is no point in running all these tools without first understanding what each one does and which environment it should be used in. Otherwise, the quality of the migration and your company's security could be compromised.
 
 False positives and false negatives can also create financial and operational costs. That is why I decided to illustrate one of the problems in this initial phase mathematically.
 
-In this example, we have three classical algorithms, three tools, and different projects and files.
+In this example, all data is simulated: three classical algorithms (RSA, ECDSA and ECDH), three tools, and 3,000 files from 30 projects, split by project into a selection sample (2,000 files) and a test sample (1,000 files).
 
 If we compare only each tool's total number of alerts with the total number of occurrences in the reference dataset, we may miss precisely the information that would help us choose which tool to use.
+
 
 ## Venn diagrams for the full dataset
 
@@ -73,6 +73,7 @@ For RSA, tool A detected the most occurrences. For ECDSA, it was tool B, and for
 ## What if we combined the alerts from all three tools?
 
 If we chose tool A for RSA, tool B for ECDSA, and tool C for ECDH, we would have 32 more detections than with tool A alone, a gain of approximately 10.59%.
+The ECDSA difference between A and B (100 vs 95) is small enough to be noise: in the test sample, they tie.
 
 But looking only at this gain ends up masking part of the result. Why?
 
@@ -146,11 +147,33 @@ However, this gain comes at the expense of operational efficiency. The increase 
 
 The organization therefore needs to assess the extent to which the gain in coverage justifies the additional resources required to validate the cryptographic inventory.
 
+We also need to keep in mind that even with the tools combined, some cases will remain invisible if we do not carry out the migration intelligently.
+
+Accuracy stays above 95% for every strategy because about 93% of the file and algorithm pairs contain no cryptography: a tool that never raises an alert would already score 92.85%. That is why we focus on precision, recall and F1.
+
+### Does the choice hold on the test sample?
+
+| Strategy | Alerts | TP | FP | FN | Precision | Recall | F1 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A ∪ B | 325 | 212 | 113 | 28 | 65.23 | 88.33 | 75.04 |
+| A ∪ C | 299 | 213 | 86 | 27 | 71.24 | 88.75 | 79.04 |
+| B ∪ C | 247 | 206 | 41 | 34 | 83.40 | 85.83 | **84.60** |
+| A ∪ B ∪ C | 346 | **229** | 117 | **11** | 66.18 | **95.42** | 78.16 |
+| Mixed | 271 | 210 | 61 | 30 | 77.49 | 87.50 | 82.19 |
+
+When we combine the alerts from all three tools, recall rises from 92.07% to 96.97%, and missed cases fall from 34 to 13.
+
+At 10 minutes per alert, reviewing the 140 extra alerts takes 23 h 20 min: about 67 minutes for each of the 21 extra real cases found. The full union pays off whenever one missed asset costs more than reviewing about six false alarms (119 extra false positives to avoid 21 false negatives). A missed ECDH in a key exchange, exposed to harvest now, decrypt later, is likely to cost far more than one hour of an analyst's time.
+
+Even so, the full union still leaves 13 cases that no tool found. In a real environment, there is no reference set to reveal them. Estimating what no scanner can see is the subject of the next post.
+
 ### What does the organization need to decide?
 
 1. How much can I afford to pay?
 2. Which metrics does my company want to prioritize?
 3. Is it worth carrying out the migration in-house, or should we outsource it?
+
+4. How can we estimate what the scanner cannot see?
 
 [fig-1]: images/reference_algorithms_venn.png
 [fig-2]: images/tool_a_alerts_venn.png
